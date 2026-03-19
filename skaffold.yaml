@@ -1,0 +1,21 @@
+apiVersion: skaffold/v2beta29
+kind: Config
+metadata:
+  name: microservices
+build:
+  artifacts:
+  - image: order
+    context: .
+    docker:
+      dockerfile: order/Dockerfile
+  - image: payment
+    context: .
+    docker:
+      dockerfile: payment/Dockerfile
+deploy:
+  kubectl:
+    defaultNamespace: default
+    manifests:
+    - mysql/deployment.yaml
+    - order/deployment.yaml
+    - payment/deployment.yaml

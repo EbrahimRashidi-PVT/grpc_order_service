@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package payment;
+
+option go_package = "github.com/EbrahimRashidi-PVT/microservices/microservices-proto/golang/payment";
+
+service Payment {
+  rpc Create(CreatePaymentRequest) returns (CreatePaymentResponse);
+}
+
+message CreatePaymentRequest {
+  int64 user_id = 1;
+  int64 order_id = 2;
+  float total_price = 3;
+}
+
+message CreatePaymentResponse {
+  bool success = 1;
+}

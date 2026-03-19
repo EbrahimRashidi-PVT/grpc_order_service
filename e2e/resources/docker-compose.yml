@@ -1,0 +1,38 @@
+version: "3.9"
+services:
+  payment:
+    depends_on:
+      mysql:
+        condition: service_healthy
+    build: 
+      context: ../../
+      dockerfile: payment/Dockerfile
+    environment:
+      APPLICATION_PORT: 3001
+      ENV: "development"
+      DATA_SOURCE_URL: "root:verysecretpass@tcp(mysql:3306)/payment?charset=utf8mb4&parseTime=True&loc=Local"
+  order:
+    depends_on:
+      mysql:
+        condition: service_healthy
+    build:
+      context: ../../
+      dockerfile: order/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      APPLICATION_PORT: 3000
+      ENV: "development"
+      DATA_SOURCE_URL: "root:verysecretpass@tcp(mysql:3306)/order?charset=utf8mb4&parseTime=True&loc=Local"
+      PAYMENT_SERVICE_URL: "payment:3001"
+  mysql:
+    image: "mysql:8.0.30"
+    environment:
+      MYSQL_ROOT_PASSWORD: "verysecretpass"
+    volumes:
+      - "./init.sql:/docker-entrypoint-initdb.d/init.sql"
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost", "-uroot", "-pverysecretpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
